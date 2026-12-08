@@ -1,5 +1,5 @@
 /**
- * PeakMode — WorkoutLog Model
+ * LifeLift — WorkoutLog Model
  * ─────────────────────────────
  * Tracks which days of the week's assigned workout split a user has
  * actually completed. One document per user per week — weekStartDate
@@ -35,7 +35,11 @@ const WorkoutLogSchema = new mongoose.Schema(
       max: 5,
     },
     splitUsed: {
-      type: String, // e.g. "Upper/Lower x2" — human-readable label for the split
+      type: String,
+      default: '',
+    },
+    coachingNotes: {
+      type: String,
       default: '',
     },
 

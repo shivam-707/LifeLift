@@ -1,5 +1,5 @@
 /**
- * PeakMode — Sleep Log Routes
+ * LifeLift — Sleep Log Routes
  * ─────────────────────────────
  * POST /api/sleep/log      → save (or update) today's sleep entry
  * GET  /api/sleep/week     → last 7 days of sleep logs, newest first

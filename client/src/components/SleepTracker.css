@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   PeakMode — SleepTracker.css
+   LifeLift — SleepTracker.css
    ──────────────────────────────
    Compact reusable widget card. Defines its own local tokens scoped to
    .st-card so it can be dropped into Dashboard or any other page without
@@ -13,24 +13,26 @@
 ═══════════════════════════════════════════════════════════════════════════ */
 
 .st-card {
-  --st-bg-card:   #1E293B;
-  --st-bg-base:   #0F172A;
+  --st-bg-card:   #111114;
+  --st-bg-base:   #09090B;
   --st-purple:    #A855F7;
-  --st-text-hi:   #F1F5F9;
-  --st-text-lo:   #94A3B8;
-  --st-text-mute: #475569;
-  --st-border:    rgba(255, 255, 255, 0.07);
+  --st-text-hi:   #FAFAFA;
+  --st-text-lo:   #A1A1AA;
+  --st-text-mute: #71717A;
+  --st-border:    rgba(255, 255, 255, 0.08);
 
   background: var(--st-bg-card);
   border: 1px solid var(--st-border);
-  border-radius: 16px;
+  border-radius: 14px;
   padding: 18px 18px 16px;
-  max-width: 340px;
+  max-width: 360px;
   font-family: 'Inter', sans-serif;
 }
 
-/* ── Title ────────────────────────────────────────────────────────────────── */
 .st-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: 'Space Grotesk', sans-serif;
   font-size: 0.95rem;
   font-weight: 700;

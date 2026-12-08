@@ -1,11 +1,5 @@
 /**
- * PeakMode — PrivateRoute
- * ────────────────────────
- * Wraps any route that requires authentication.
- * · While auth state is loading (verifying stored token) → shows a spinner.
- * · If the user is authenticated → renders the protected page.
- * · If not authenticated → redirects to /login (preserving the attempted URL
- *   in router state so we can redirect back after successful login).
+ * Protects authenticated routes and enforces profile onboarding before dashboard access.
  */
 
 import React from 'react';

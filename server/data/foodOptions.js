@@ -1,5 +1,5 @@
 /**
- * PeakMode — Food Options Data
+ * LifeLift — Food Options Data
  * ─────────────────────────────
  * Realistic food choices for an Indian college hostel student.
  * Used by the Smart Food Decision Engine to recommend meals based on

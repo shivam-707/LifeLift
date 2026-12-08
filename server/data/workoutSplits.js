@@ -1,5 +1,5 @@
 /**
- * PeakMode — Workout Splits Data
+ * LifeLift — Workout Splits Data
  * ────────────────────────────────
  * Static workout split templates keyed by number of gym days per week.
  * Used by the Dynamic Workout Split Generator to return a ready-made

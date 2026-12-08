@@ -1,38 +1,29 @@
-/**
- * LifeLift — Register Page
- * ─────────────────────────
- * Handles new user sign-up. Includes client-side validation before
- * sending to the backend. On success, redirects to /dashboard.
- */
-
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { BrandMark, AlertIcon } from '../components/Icons';
 import '../styles/Auth.css';
 
 const Register = () => {
-  const navigate  = useNavigate();
+  const navigate = useNavigate();
   const { register, isAuth, loading, error, clearError } = useAuth();
 
-  const [formData, setFormData]     = useState({ username: '', email: '', password: '', confirmPassword: '' });
-  const [formError, setFormError]   = useState('');
+  const [formData, setFormData] = useState({ username: '', email: '', password: '', confirmPassword: '' });
+  const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [passwordStrength, setPasswordStrength] = useState(0); // 0-3
+  const [passwordStrength, setPasswordStrength] = useState(0);
 
-  // Redirect if already logged in
   useEffect(() => {
     if (isAuth) navigate('/dashboard', { replace: true });
   }, [isAuth, navigate]);
 
-  // Sync auth context errors
   useEffect(() => {
     if (error) setFormError(error);
   }, [error]);
 
-  // ── Password strength calculator ────────────────────────────────────────────
   const calcStrength = (pwd) => {
     let score = 0;
-    if (pwd.length >= 6)  score++;
+    if (pwd.length >= 6) score++;
     if (pwd.length >= 10) score++;
     if (/[A-Z]/.test(pwd) || /[0-9]/.test(pwd) || /[^a-zA-Z0-9]/.test(pwd)) score++;
     return score;
@@ -53,14 +44,12 @@ const Register = () => {
     }
   };
 
-  // ── Form submission ─────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
 
     const { username, email, password, confirmPassword } = formData;
 
-    // Client-side validation
     if (!username.trim() || !email.trim() || !password || !confirmPassword) {
       setFormError('Please fill in all fields');
       return;
@@ -97,35 +86,28 @@ const Register = () => {
 
   return (
     <div className="auth-page">
-      {/* Ambient orbs */}
-      <div className="auth-orb auth-orb--blue" aria-hidden="true" />
-      <div className="auth-orb auth-orb--green" aria-hidden="true" />
-
       <div className="auth-container">
-        {/* Brand */}
         <div className="auth-brand">
-          <span className="auth-brand__icon">⚡</span>
+          <BrandMark size={24} />
           <span className="auth-brand__name">LifeLift</span>
         </div>
 
-        {/* Card */}
         <div className="auth-card">
           <div className="auth-card__header">
             <h1 className="auth-card__title">Create your account</h1>
             <p className="auth-card__subtitle">
-              Start optimising your gym, study &amp; fuel routine
+              Track training, nutrition, and daily schedule in one place
             </p>
           </div>
 
           {formError && (
             <div className="auth-error" role="alert">
-              <span className="auth-error__icon">⚠</span>
+              <span className="auth-error__icon"><AlertIcon size={16} /></span>
               {formError}
             </div>
           )}
 
           <form className="auth-form" onSubmit={handleSubmit} noValidate>
-            {/* Username */}
             <div className="auth-field">
               <label className="auth-field__label" htmlFor="username">
                 Username
@@ -144,7 +126,6 @@ const Register = () => {
               />
             </div>
 
-            {/* Email */}
             <div className="auth-field">
               <label className="auth-field__label" htmlFor="email">
                 Email address
@@ -162,7 +143,6 @@ const Register = () => {
               />
             </div>
 
-            {/* Password */}
             <div className="auth-field">
               <label className="auth-field__label" htmlFor="password">
                 Password
@@ -178,7 +158,6 @@ const Register = () => {
                 autoComplete="new-password"
                 required
               />
-              {/* Password strength meter */}
               {formData.password.length > 0 && (
                 <div className="password-strength">
                   <div className="password-strength__bars">
@@ -196,7 +175,6 @@ const Register = () => {
               )}
             </div>
 
-            {/* Confirm password */}
             <div className="auth-field">
               <label className="auth-field__label" htmlFor="confirmPassword">
                 Confirm password
@@ -242,7 +220,7 @@ const Register = () => {
         </div>
 
         <p className="auth-tagline">
-          Gym · Study · Fuel · Recover — all in one place.
+          Train · Study · Fuel · Recover
         </p>
       </div>
     </div>

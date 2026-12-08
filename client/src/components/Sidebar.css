@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════════════════
-   PeakMode — Sidebar.css
+   LifeLift — Sidebar.css
    ────────────────────────
    Tokens:
      --sb-bg       : #1E293B   sidebar surface
@@ -19,17 +19,17 @@
 .sb,
 .sb__overlay,
 .sb__trigger {
-  --sb-bg:        #1E293B;
+  --sb-bg:        #111114;
   --sb-accent:    #3B82F6;
-  --sb-accent-15: rgba(59, 130, 246, 0.15);
+  --sb-accent-15: rgba(59, 130, 246, 0.14);
   --sb-accent-08: rgba(59, 130, 246, 0.08);
   --sb-w:         240px;
-  --sb-text-hi:   #F1F5F9;
-  --sb-text-lo:   #94A3B8;
-  --sb-text-mute: #475569;
-  --sb-border:    rgba(255, 255, 255, 0.07);
-  --sb-radius:    9px;
-  --sb-speed:     180ms;
+  --sb-text-hi:   #FAFAFA;
+  --sb-text-lo:   #A1A1AA;
+  --sb-text-mute: #71717A;
+  --sb-border:    rgba(255, 255, 255, 0.08);
+  --sb-radius:    8px;
+  --sb-speed:     160ms;
 }
 
 /* ═══════════════════════════════════════════════════════════════════
@@ -81,9 +81,11 @@
 }
 
 .sb__brand-icon {
-  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sb-text-hi);
   line-height: 1;
-  filter: drop-shadow(0 0 7px rgba(59, 130, 246, 0.6));
 }
 
 .sb__brand-name {

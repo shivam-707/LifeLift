@@ -1,5 +1,5 @@
 /**
- * PeakMode — Daily Schedule Model
+ * LifeLift — Daily Schedule Model
  * ─────────────────────────────────
  * Stores either an AI-optimized or manually built daily timetable
  * for a user, associated with a specific calendar date (YYYY-MM-DD).

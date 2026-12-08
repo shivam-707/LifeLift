@@ -1,233 +1,117 @@
-# ⚡ LifeLift
+# LifeLift
 
-> AI-powered lifestyle management platform for college hostel students who gym and study simultaneously.
+Full-stack training, nutrition, and daily schedule planner built for college students managing gym sessions, coursework, hostel meals, and sleep recovery on a tight budget.
 
----
+## Core Modules
 
-## What it solves
-
-| Problem | Feature |
-|---|---|
-| Balancing gym (1–1.5 hrs), study (3–4 hrs) & sleep for recovery | Weekly Schedule Optimizer + AI Chatbot |
-| Hostel mess food is low-quality — what should I eat/order? | Smart Food Decision Engine |
-| Scanning packaged food ingredients for health + budget | Ingredient Scanner |
-| Gym days vary (3–5/week) due to academic load | Dynamic Workout Split Generator |
-
----
+- **Meal Finder (`/food-advisor`)** — Filters local hostel/canteen/delivery food options by remaining daily budget, mess availability, and protein deficit, then selects an optimal meal with macro breakdown and rationale.
+- **Food Diary (`/food-diary`)** — Logs daily meals and estimates calories and protein against profile targets using natural-language quantity inputs.
+- **Label Scanner (`/ingredient-scanner`)** — Extracts ingredient text from packaged food labels in-browser via camera capture or image upload (`tesseract.js` OCR), evaluates additives and price value, and persists scan history.
+- **Workout Split (`/workout-planner`)** — Generates 3-, 4-, or 5-day training splits with weekly coaching notes, expandable exercise tables, and optimistic day-completion tracking.
+- **Daily Schedule (`/schedule`)** — Auto-schedules college hours, workouts, study blocks, meals, personal time, and overnight sleep targets, with a manual block builder and cloud persistence per calendar date.
+- **Progress & Streaks (`/progress`)** — Tracks consecutive gym weeks (>=80% weekly target), sleep streaks, protein target streaks, and 4-week consistency metrics.
+- **Coach Chat (`/chat`)** — Context-aware chat assistant seeded with the user's body stats, fitness goal, daily budget, and protein target.
 
 ## Tech Stack
 
-- **Frontend** — React.js 18 (functional components + hooks), React Router v6, Axios
-- **Backend** — Node.js + Express.js (REST API)
-- **Database** — MongoDB + Mongoose ODM
-- **AI** — Anthropic Claude API (`claude-sonnet-4-6`)
-- **Auth** — JWT (JSON Web Tokens) stored in localStorage
-- **Styling** — Custom CSS (dark theme, no Bootstrap)
-
----
+- **Frontend:** React 18, React Router v6, Axios, Tesseract.js, custom CSS design tokens
+- **Backend:** Node.js, Express.js, Mongoose ODM
+- **Database:** MongoDB
+- **Auth:** JWT (`jsonwebtoken`) + `bcryptjs` password hashing (12 salt rounds)
+- **LLM Inference:** Groq Chat Completions API (`llama-3.3-70b-versatile`) with retry/rate-limit handling
 
 ## Project Structure
 
-```
+```text
 peakmode/
-├── client/                        # React frontend
-│   ├── public/
-│   │   └── index.html
+├── client/
+│   ├── public/index.html
 │   └── src/
-│       ├── App.js                 # Root component + routes
-│       ├── index.js               # React entry point
-│       ├── components/
-│       │   └── PrivateRoute.jsx   # JWT-protected route wrapper
-│       ├── context/
-│       │   └── AuthContext.jsx    # Global auth state (useReducer)
-│       ├── hooks/                 # Custom hooks (added in later steps)
-│       ├── pages/
-│       │   ├── Login.jsx
-│       │   ├── Register.jsx
-│       │   └── Dashboard.jsx      # Placeholder → full dashboard in Step 2
-│       ├── styles/
-│       │   ├── globals.css        # Design tokens + CSS reset
-│       │   ├── Auth.css           # Login + Register styles
-│       │   ├── Dashboard.css      # Dashboard styles
-│       │   └── Spinner.css        # Loading spinner
-│       └── utils/
-│           └── api.js             # Axios instance + auth helpers
-│
-├── server/                        # Node + Express backend
-│   ├── server.js                  # App entry point
-│   ├── .env.example               # Environment variable template
-│   ├── middleware/
-│   │   └── auth.js                # JWT verification middleware
-│   ├── models/
-│   │   └── User.js                # Mongoose User schema
-│   └── routes/
-│       └── auth.js                # /api/auth/* endpoints
-│
-├── .gitignore
-└── README.md
+│       ├── components/        # Sidebar, SleepTracker, StreakBadges, CamScanner, Icons, PrivateRoute
+│       ├── context/           # AuthContext (useReducer + token verification)
+│       ├── pages/             # Dashboard, Login, Register, ProfileSetup, FoodAdvisor, FoodDiary,
+│       │                      # IngredientScanner, WorkoutPlanner, Schedule, Progress, Chat
+│       ├── styles/            # globals.css, Auth.css, Spinner.css
+│       └── utils/             # Axios instance with Bearer auth + 401 interceptor
+└── server/
+    ├── data/                  # Static Indian hostel food catalog & 3/4/5-day workout split templates
+    ├── middleware/            # JWT verification middleware (protect)
+    ├── models/                # User, FoodEntry, ScanHistory, SleepLog, WorkoutLog, DailySchedule
+    ├── routes/                # REST API endpoints grouped by domain
+    ├── services/              # aiService.js (Groq REST client with retry + 429 handling)
+    └── server.js              # Express entrypoint & MongoDB connection
 ```
 
----
-
-## Quick Start
+## Local Setup
 
 ### Prerequisites
 
-- Node.js ≥ 18
-- MongoDB running locally **or** a free [MongoDB Atlas](https://www.mongodb.com/cloud/atlas) cluster
-- An [Anthropic API key](https://console.anthropic.com/) (for AI features in later steps)
+- Node.js >= 18
+- MongoDB (local instance or MongoDB Atlas)
+- A [Groq API key](https://console.groq.com/)
 
----
+### 1. Install dependencies
 
-### 1 — Clone & install
-
-```bash
-git clone <your-repo-url>
-cd peakmode
-```
-
-Install server dependencies:
 ```bash
 cd server
 npm install
-```
 
-Install client dependencies:
-```bash
 cd ../client
 npm install
 ```
 
----
+### 2. Configure environment
 
-### 2 — Configure environment variables
+Copy the environment template and fill in your credentials:
 
 ```bash
 cd server
 cp .env.example .env
 ```
 
-Open `server/.env` and fill in:
+Required variables in `server/.env`:
 
 ```env
 PORT=5000
-MONGO_URI=mongodb://localhost:27017/lifelift   # or your Atlas URI
-JWT_SECRET=replace_with_a_long_random_string
+MONGO_URI=mongodb://localhost:27017/lifelift
+JWT_SECRET=your_random_secret_string
 JWT_EXPIRES_IN=7d
-ANTHROPIC_API_KEY=sk-ant-...                   # needed for Step 3+
+GROQ_API_KEY=gsk_...
+CLIENT_ORIGIN=http://localhost:3000
 ```
 
-> **Generate a secure JWT secret:**
-> ```bash
-> node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
-> ```
+### 3. Run development servers
 
----
+Backend (port 5000):
 
-### 3 — Run the development servers
-
-**Terminal 1 — Backend:**
 ```bash
 cd server
-npm run dev        # uses nodemon for auto-reload
+npm run dev
 ```
-Server starts at `http://localhost:5000`
 
-**Terminal 2 — Frontend:**
+Frontend (port 3000, proxied to `:5000` via `client/package.json`):
+
 ```bash
 cd client
-npm start          # CRA dev server with HMR
-```
-App opens at `http://localhost:3000`
-
-> The `"proxy": "http://localhost:5000"` in `client/package.json` forwards all
-> `/api/*` requests from React to Express — no CORS config needed in development.
-
----
-
-### 4 — Test the API
-
-```bash
-# Health check
-curl http://localhost:5000/api/health
-
-# Register a new user
-curl -X POST http://localhost:5000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"username":"arjun","email":"arjun@test.com","password":"secret123"}'
-
-# Login
-curl -X POST http://localhost:5000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"arjun@test.com","password":"secret123"}'
+npm start
 ```
 
----
+## API Overview
 
-## API Reference (Step 1)
-
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| `GET`  | `/api/health` | ✗ | Server health check |
-| `POST` | `/api/auth/register` | ✗ | Create new user account |
-| `POST` | `/api/auth/login` | ✗ | Login and receive JWT |
-| `GET`  | `/api/auth/me` | ✅ Bearer | Get current user data |
-
-### Request / Response examples
-
-**POST `/api/auth/register`**
-```json
-// Request body
-{ "username": "arjun", "email": "arjun@test.com", "password": "secret123" }
-
-// Response 201
-{
-  "success": true,
-  "token": "<jwt>",
-  "user": { "_id": "...", "username": "arjun", "email": "arjun@test.com", ... }
-}
-```
-
-**POST `/api/auth/login`**
-```json
-// Request body
-{ "email": "arjun@test.com", "password": "secret123" }
-
-// Response 200
-{ "success": true, "token": "<jwt>", "user": { ... } }
-```
-
----
-
-## Roadmap
-
-| Step | Features |
-|------|----------|
-| ✅ **Step 1** | Auth (Register/Login), JWT, Protected routes, Dark-theme UI |
-| 🔜 **Step 2** | Dashboard + User Profile setup |
-| 🔜 **Step 3** | AI Chatbot (Claude API) |
-| 🔜 **Step 4** | Smart Food Decision Engine |
-| 🔜 **Step 5** | Ingredient Scanner |
-| 🔜 **Step 6** | Dynamic Workout Split Generator |
-| 🔜 **Step 7** | Weekly Schedule Optimizer |
-| 🔜 **Step 8** | Streaks & Progress Tracker |
-| 🔜 **Step 9** | Weekly AI Report |
-
----
-
-## Design System
-
-| Token | Value | Use |
-|-------|-------|-----|
-| `--bg-base` | `#0a0a0f` | Page background |
-| `--bg-surface` | `#111118` | Cards, panels |
-| `--accent-blue` | `#3B82F6` | Primary CTA, links |
-| `--accent-green` | `#22C55E` | Success, streaks |
-| `--font-display` | Space Grotesk | Headings |
-| `--font-body` | Inter | Body text |
-
----
+| Domain | Endpoints | Auth |
+|---|---|---|
+| Health | `GET /api/health` | Public |
+| Auth | `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` | Public / Bearer |
+| User Profile | `GET /api/user/profile`, `PUT /api/user/profile` | Bearer |
+| Meal Finder | `POST /api/food/recommend` | Bearer |
+| Food Diary | `POST /api/food-diary/log`, `GET /api/food-diary/today`, `GET /api/food-diary/:date`, `DELETE /api/food-diary/:id` | Bearer |
+| Label Scanner | `POST /api/ingredients/analyze`, `GET /api/ingredients/history`, `DELETE /api/ingredients/history` | Bearer |
+| Workout Split | `GET /api/workout/current-week`, `POST /api/workout/generate`, `POST /api/workout/log-day`, `GET /api/workout/history` | Bearer |
+| Schedule | `POST /api/schedule/generate`, `POST /api/schedule/save`, `GET /api/schedule/day/:date` | Bearer |
+| Sleep Log | `POST /api/sleep/log`, `GET /api/sleep/week`, `GET /api/sleep/average` | Bearer |
+| Streaks & Stats | `GET /api/streaks/overview`, `GET /api/streaks/stats` | Bearer |
+| Coach Chat | `POST /api/chat` | Bearer |
 
 ## License
 
-MIT — build freely, learn deeply. 💪
+MIT

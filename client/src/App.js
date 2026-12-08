@@ -1,10 +1,5 @@
 /**
- * PeakMode — App.js
- * ──────────────────
- * Root component. Sets up:
- *  · AuthProvider (global auth state)
- *  · React Router v6 routes
- *  · PrivateRoute guard for authenticated pages
+ * Root application router and auth provider wiring.
  */
 
 import React from 'react';

@@ -1,13 +1,5 @@
 /**
- * PeakMode — JWT Authentication Middleware
- * ──────────────────────────────────────────
- * Protects private routes by verifying the Bearer token in the
- * Authorization header. Attaches the decoded user payload to req.user
- * so downstream route handlers can identify who is making the request.
- *
- * Usage (in a route file):
- *   const protect = require('../middleware/auth');
- *   router.get('/me', protect, (req, res) => { ... });
+ * Verifies the Bearer JWT and attaches the authenticated user to req.user.
  */
 
 const jwt = require('jsonwebtoken');

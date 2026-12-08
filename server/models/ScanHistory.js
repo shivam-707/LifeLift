@@ -1,5 +1,5 @@
 /**
- * PeakMode — ScanHistory Model
+ * LifeLift — ScanHistory Model
  * ──────────────────────────────
  * Stores a record of every ingredient scan a user runs, so they can
  * look back at past products without re-scanning. Populated from the

@@ -1,10 +1,5 @@
 /**
- * PeakMode — User Routes
- * ────────────────────────
- * All routes require a valid JWT (protect middleware).
- *
- * PUT  /api/user/profile  → create or update the user's profile
- * GET  /api/user/profile  → return the current user's profile
+ * User profile routes (protected).
  */
 
 const express = require('express');
@@ -99,9 +94,9 @@ router.put('/profile', async (req, res) => {
     return res.status(200).json({
       success: true,
       message: isComplete
-        ? 'Profile complete! You\'re all set 💪'
+        ? 'Profile complete'
         : 'Profile updated successfully',
-      profile:           user.profile,
+      profile: user.profile,
       isProfileComplete: user.isProfileComplete,
     });
   } catch (err) {

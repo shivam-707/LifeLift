@@ -1,28 +1,11 @@
-/**
- * PeakMode — Sleep Tracker Widget
- * ─────────────────────────────────
- * Compact, reusable card. Drop it into Dashboard or any other page:
- *   <SleepTracker />
- *
- * Quick-log form → POST /api/sleep/log
- * Mini bar chart of the last 7 calendar days → GET /api/sleep/week
- *
- * The backend only returns days that actually have a log entry, so this
- * component builds a fixed 7-slot grid (today + 6 prior days) and maps
- * returned logs onto the matching day — missing days render as empty
- * placeholder bars rather than shifting the chart out of alignment.
- */
-
 import React, { useState, useEffect, useCallback } from 'react';
+import { MoonIcon } from './Icons';
 import api from '../utils/api';
 import './SleepTracker.css';
 
 const QUALITY_OPTIONS = ['Poor', 'Average', 'Good', 'Great'];
-
-/* Tallest realistic bar reference — used to scale bar heights */
 const MAX_SCALE_HOURS = 10;
 
-/* ── Build a fixed-length array of the last 7 days (oldest → newest) ─────── */
 const buildLast7Days = () => {
   const days = [];
   for (let i = 6; i >= 0; i--) {
@@ -36,22 +19,19 @@ const buildLast7Days = () => {
 
 const isSameDay = (a, b) =>
   a.getFullYear() === b.getFullYear() &&
-  a.getMonth()    === b.getMonth()    &&
-  a.getDate()     === b.getDate();
+  a.getMonth() === b.getMonth() &&
+  a.getDate() === b.getDate();
 
 const dayLabel = (d) => d.toLocaleDateString('en-US', { weekday: 'short' }).slice(0, 1);
 
-/* ── Component ────────────────────────────────────────────────────────────── */
 const SleepTracker = () => {
   const [hoursSlept, setHoursSlept] = useState('');
-  const [quality,    setQuality]    = useState('');
+  const [quality, setQuality] = useState('');
+  const [weekLogs, setWeekLogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
 
-  const [weekLogs,  setWeekLogs]  = useState([]); // raw logs from backend
-  const [loading,   setLoading]   = useState(true);
-  const [saving,    setSaving]    = useState(false);
-  const [error,     setError]     = useState('');
-
-  /* ── Fetch last 7 days on mount ───────────────────────────────────────────── */
   const loadWeek = useCallback(async () => {
     try {
       const res = await api.get('/sleep/week');
@@ -67,12 +47,11 @@ const SleepTracker = () => {
     loadWeek();
   }, [loadWeek]);
 
-  /* ── Map logs onto a fixed 7-day grid ─────────────────────────────────────── */
   const last7Days = buildLast7Days();
   const chartData = last7Days.map((day) => {
     const match = weekLogs.find((log) => isSameDay(new Date(log.date), day));
     return {
-      date:  day,
+      date: day,
       hours: match ? match.hoursSlept : null,
     };
   });
@@ -82,7 +61,6 @@ const SleepTracker = () => {
     ? Math.round((loggedHours.reduce((s, h) => s + h, 0) / loggedHours.length) * 10) / 10
     : null;
 
-  /* ── Submit quick-log form ─────────────────────────────────────────────────── */
   const handleLog = async () => {
     if (!hoursSlept || hoursSlept === '') {
       setError('Enter hours slept');
@@ -103,7 +81,7 @@ const SleepTracker = () => {
       });
       setHoursSlept('');
       setQuality('');
-      await loadWeek(); // refresh chart with the new entry
+      await loadWeek();
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to log sleep. Try again.');
     } finally {
@@ -111,23 +89,26 @@ const SleepTracker = () => {
     }
   };
 
-  /* ── Render ─────────────────────────────────────────────────────────────────── */
   return (
     <div className="st-card">
+      <h3 className="st-title">
+        <MoonIcon size={16} />
+        <span>Sleep Log</span>
+      </h3>
 
-      <h3 className="st-title">Sleep Tracker 😴</h3>
-
-      {/* ── Quick log form ───────────────────────────────────────────────── */}
       <div className="st-log-form">
         {error && <p className="st-error">{error}</p>}
 
         <div className="st-log-row">
           <div className="st-input-wrap">
             <input
-              type="number" inputMode="decimal"
+              type="number"
+              inputMode="decimal"
               className="st-input"
               placeholder="Hours"
-              min="0" max="24" step="0.5"
+              min="0"
+              max="24"
+              step="0.5"
               value={hoursSlept}
               onChange={(e) => { setHoursSlept(e.target.value); if (error) setError(''); }}
               aria-label="Hours slept"
@@ -148,12 +129,11 @@ const SleepTracker = () => {
           </select>
 
           <button className="st-log-btn" onClick={handleLog} disabled={saving}>
-            {saving ? '…' : 'Log Sleep'}
+            {saving ? '…' : 'Log'}
           </button>
         </div>
       </div>
 
-      {/* ── Mini bar chart ────────────────────────────────────────────────── */}
       <div className="st-chart">
         {loading ? (
           <p className="st-loading">Loading…</p>
@@ -167,7 +147,7 @@ const SleepTracker = () => {
 
               return (
                 <div key={i} className="st-bar-col">
-                  <span className="st-bar-value">
+                  <span className="st-bar-value tabular-nums">
                     {hours !== null ? hours : '–'}
                   </span>
                   <div className="st-bar-track">
@@ -186,14 +166,12 @@ const SleepTracker = () => {
         )}
       </div>
 
-      {/* ── Weekly average ───────────────────────────────────────────────── */}
       <p className="st-average">
         {avgHours !== null
-          ? <>Avg this week: <strong>{avgHours}h</strong> ({loggedHours.length}/7 days logged)</>
+          ? <>Avg this week: <strong className="tabular-nums">{avgHours}h</strong> ({loggedHours.length}/7 days logged)</>
           : 'No sleep logged yet this week'
         }
       </p>
-
     </div>
   );
 };

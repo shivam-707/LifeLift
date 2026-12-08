@@ -1,5 +1,5 @@
 /**
- * PeakMode — Sleep Log Model
+ * LifeLift — Sleep Log Model
  * ────────────────────────────
  * One document per day per user. Tracks actual hours slept against
  * the user's sleep target, plus a subjective quality rating, so the

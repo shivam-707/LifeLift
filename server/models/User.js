@@ -1,9 +1,5 @@
 /**
- * PeakMode — User Model
- * ──────────────────────
- * Defines the MongoDB schema for a PeakMode user.
- * Passwords are hashed with bcrypt before saving (pre-save hook).
- * Includes a method to compare a plain-text password against the stored hash.
+ * User model storing credentials, fitness profile, and streak records.
  */
 
 const mongoose = require('mongoose');
@@ -11,7 +7,6 @@ const bcrypt = require('bcryptjs');
 
 const UserSchema = new mongoose.Schema(
   {
-    // ── Identity ──────────────────────────────────────────────────────────────
     username: {
       type: String,
       required: [true, 'Username is required'],
@@ -32,39 +27,39 @@ const UserSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters'],
-      // Never return the password field in queries by default
       select: false,
     },
 
-    // ── Physical stats (filled in profile setup after registration) ───────────
     profile: {
-      weight: { type: Number, default: null },       // in kg
-      height: { type: Number, default: null },       // in cm
+      weight: { type: Number, default: null },
+      height: { type: Number, default: null },
       age:    { type: Number, default: null },
       fitnessGoal: {
         type: String,
         enum: ['muscle_gain', 'fat_loss', 'maintenance', 'strength', 'endurance', null],
         default: null,
       },
-      proteinTarget:  { type: Number, default: null }, // grams per day
-      calorieTarget:  { type: Number, default: null }, // kcal per day
-      dailyBudget:    { type: Number, default: null }, // ₹ per day
-      gymDaysPerWeek: { type: Number, default: null }, // days per week
-      collegeHostel:  { type: String, default: '' },  // hostel / college name
+      proteinTarget:  { type: Number, default: null },
+      calorieTarget:  { type: Number, default: null },
+      dailyBudget:    { type: Number, default: null },
+      gymDaysPerWeek: { type: Number, default: null },
+      collegeHostel:  { type: String, default: '' },
     },
 
-    // ── Streak counters (updated via dedicated routes in later steps) ─────────
     streaks: {
       gym:     { type: Number, default: 0 },
       protein: { type: Number, default: 0 },
+      sleep:   { type: Number, default: 0 },
       study:   { type: Number, default: 0 },
     },
 
-    // ── Account flags ─────────────────────────────────────────────────────────
+    longestGymStreak:   { type: Number, default: 0 },
+    longestSleepStreak: { type: Number, default: 0 },
+
     isProfileComplete: { type: Boolean, default: false },
   },
   {
-    timestamps: true, // adds createdAt + updatedAt automatically
+    timestamps: true,
   }
 );
 

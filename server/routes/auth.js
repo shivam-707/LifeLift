@@ -1,9 +1,5 @@
 /**
- * PeakMode — Auth Routes
- * ────────────────────────
- * POST /api/auth/register  → create a new user account
- * POST /api/auth/login     → authenticate and return JWT
- * GET  /api/auth/me        → return the currently logged-in user (protected)
+ * Authentication routes: register, login, and current user lookup.
  */
 
 const express = require('express');

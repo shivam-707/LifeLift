@@ -1,41 +1,19 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   PeakMode — Dashboard layout
-   ───────────────────────────
-   Tokens (override globals where needed):
-     bg-page   : #0F172A   (Tailwind slate-900)
-     bg-sidebar: #1E293B   (Tailwind slate-800)
-     bg-card   : #1E293B   (same — unified surface)
-     bg-card-hover: #273449
-     accent    : #3B82F6   (Tailwind blue-500)
-     accent-dim: #2563EB   (blue-600)
-     text-hi   : #F1F5F9   (slate-100)
-     text-lo   : #94A3B8   (slate-400)
-     text-mute : #475569   (slate-600)
-     border    : rgba(255,255,255,0.07)
+/* LifeLift — Dashboard & Shell Layout */
 
-   Layout:
-     Desktop → [sidebar 240px fixed] [main flex-1 scroll]
-     Mobile  → topbar + slide-in drawer (transform)
-
-   Signature: active nav item has a 3px left accent bar that is the ONLY
-   pop of colour in the sidebar. Everything else is monochrome.
-═══════════════════════════════════════════════════════════════════════════ */
-
-/* ── Local tokens ─────────────────────────────────────────────────────────── */
 .dashboard {
-  --db-bg:           #0F172A;
-  --db-sidebar:      #1E293B;
-  --db-card-hover:   #273449;
-  --db-accent:       #3B82F6;
-  --db-accent-dim:   #2563EB;
-  --db-text-hi:      #F1F5F9;
-  --db-text-lo:      #94A3B8;
-  --db-text-mute:    #475569;
-  --db-border:       rgba(255, 255, 255, 0.07);
-  --db-sidebar-w:    240px;
-  --db-topbar-h:     56px;
-  --db-radius:       10px;
-  --db-transition:   200ms ease;
+  --db-bg: #09090b;
+  --db-sidebar: #111114;
+  --db-card-hover: #18181b;
+  --db-accent: #3b82f6;
+  --db-accent-dim: #2563eb;
+  --db-text-hi: #fafafa;
+  --db-text-lo: #a1a1aa;
+  --db-text-mute: #71717a;
+  --db-border: rgba(255, 255, 255, 0.08);
+  --db-sidebar-w: 240px;
+  --db-topbar-h: 56px;
+  --db-radius: 10px;
+  --db-transition: 180ms ease;
 }
 
 /* ── Root shell ───────────────────────────────────────────────────────────── */
@@ -342,23 +320,24 @@
   cursor: pointer;
   transition:
     background var(--db-transition),
-    border-color var(--db-transition),
-    transform var(--db-transition),
-    box-shadow var(--db-transition);
+    border-color var(--db-transition);
 }
 
 .quick-card:hover {
   background: var(--db-card-hover);
-  border-color: rgba(59, 130, 246, 0.25);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .quick-card__icon {
-  font-size: 1.5rem;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: rgba(59, 130, 246, 0.1);
+  color: #60a5fa;
   flex-shrink: 0;
-  margin-top: 1px;
 }
 
 .quick-card__title {
@@ -434,7 +413,10 @@
 
   .topbar__brand {
     flex: 1;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     font-family: 'Space Grotesk', sans-serif;
     font-size: 1rem;
     font-weight: 700;
@@ -543,12 +525,7 @@
   border: 1px solid var(--db-border);
   border-radius: 14px;
   padding: 20px 24px;
-  margin-bottom: 28px;
-
-  /* Subtle top glow — the card feels "live" */
-  box-shadow:
-    0 0 0 1px rgba(59, 130, 246, 0.06),
-    0 4px 24px rgba(0, 0, 0, 0.35);
+  margin-bottom: 24px;
 }
 
 .today-card__bedtime-banner {
@@ -599,6 +576,9 @@
 
 /* Badge shared base */
 .today-card__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-size: 0.78rem;
   font-weight: 600;
   padding: 4px 12px;
@@ -672,10 +652,12 @@
 }
 
 .today-stat__icon {
-  font-size: 1.2rem;
-  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--db-text-lo);
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: 2px;
 }
 
 .today-stat__label {
@@ -689,6 +671,7 @@
 
 .today-stat__value {
   font-family: 'Space Grotesk', sans-serif;
+  font-variant-numeric: tabular-nums;
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--db-text-hi);

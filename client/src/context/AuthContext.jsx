@@ -1,24 +1,16 @@
 /**
- * PeakMode — Auth Context
- * ────────────────────────
- * Provides global authentication state (user, token, loading) and
- * auth actions (login, register, logout) to the entire React tree.
- *
- * Usage:
- *   const { user, login, logout, loading } = useAuth();
+ * Global authentication state and actions for LifeLift.
  */
 
 import React, { createContext, useContext, useEffect, useReducer, useCallback } from 'react';
 import { authAPI } from '../utils/api';
 
-// ── Context creation ──────────────────────────────────────────────────────────
 const AuthContext = createContext(null);
 
-// ── Reducer ───────────────────────────────────────────────────────────────────
 const initialState = {
   user:    null,
-  token:   localStorage.getItem('peakmode_token') || null,
-  loading: true,  // true while we verify the stored token on mount
+  token:   localStorage.getItem('lifelift_token') || null,
+  loading: true,
   error:   null,
 };
 
@@ -61,10 +53,9 @@ const authReducer = (state, action) => {
 export const AuthProvider = ({ children }) => {
   const [state, dispatch] = useReducer(authReducer, initialState);
 
-  // ── On mount: verify the stored token by calling /api/auth/me ─────────────
   useEffect(() => {
     const verifyToken = async () => {
-      const storedToken = localStorage.getItem('peakmode_token');
+      const storedToken = localStorage.getItem('lifelift_token');
 
       if (!storedToken) {
         dispatch({ type: 'AUTH_ERROR', payload: null });
@@ -78,9 +69,8 @@ export const AuthProvider = ({ children }) => {
           payload: { user: res.data.user, token: storedToken },
         });
       } catch {
-        // Token is invalid or expired
-        localStorage.removeItem('peakmode_token');
-        localStorage.removeItem('peakmode_user');
+        localStorage.removeItem('lifelift_token');
+        localStorage.removeItem('lifelift_user');
         dispatch({ type: 'AUTH_ERROR', payload: null });
       }
     };
@@ -88,7 +78,6 @@ export const AuthProvider = ({ children }) => {
     verifyToken();
   }, []);
 
-  // ── Register ──────────────────────────────────────────────────────────────
   const register = useCallback(async ({ username, email, password }) => {
     dispatch({ type: 'SET_LOADING', payload: true });
     dispatch({ type: 'CLEAR_ERROR' });
@@ -97,9 +86,8 @@ export const AuthProvider = ({ children }) => {
       const res = await authAPI.register({ username, email, password });
       const { token, user } = res.data;
 
-      // Persist token
-      localStorage.setItem('peakmode_token', token);
-      localStorage.setItem('peakmode_user', JSON.stringify(user));
+      localStorage.setItem('lifelift_token', token);
+      localStorage.setItem('lifelift_user', JSON.stringify(user));
 
       dispatch({ type: 'AUTH_SUCCESS', payload: { user, token } });
       return { success: true };
@@ -110,7 +98,6 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  // ── Login ─────────────────────────────────────────────────────────────────
   const login = useCallback(async ({ email, password }) => {
     dispatch({ type: 'SET_LOADING', payload: true });
     dispatch({ type: 'CLEAR_ERROR' });
@@ -119,9 +106,8 @@ export const AuthProvider = ({ children }) => {
       const res = await authAPI.login({ email, password });
       const { token, user } = res.data;
 
-      // Persist token
-      localStorage.setItem('peakmode_token', token);
-      localStorage.setItem('peakmode_user', JSON.stringify(user));
+      localStorage.setItem('lifelift_token', token);
+      localStorage.setItem('lifelift_user', JSON.stringify(user));
 
       dispatch({ type: 'AUTH_SUCCESS', payload: { user, token } });
       return { success: true };
@@ -132,23 +118,21 @@ export const AuthProvider = ({ children }) => {
     }
   }, []);
 
-  // ── Logout ────────────────────────────────────────────────────────────────
   const logout = useCallback(() => {
-    localStorage.removeItem('peakmode_token');
-    localStorage.removeItem('peakmode_user');
+    localStorage.removeItem('lifelift_token');
+    localStorage.removeItem('lifelift_user');
     dispatch({ type: 'LOGOUT' });
   }, []);
 
-  // ── Refresh user (re-fetch /api/auth/me to pick up updated fields) ────────
   const refreshUser = useCallback(async () => {
     try {
       const res = await authAPI.getMe();
       dispatch({
         type: 'AUTH_SUCCESS',
-        payload: { user: res.data.user, token: localStorage.getItem('peakmode_token') },
+        payload: { user: res.data.user, token: localStorage.getItem('lifelift_token') },
       });
     } catch {
-      // If re-fetch fails, leave existing state untouched
+      // Leave existing auth state intact if refresh fails
     }
   }, []);
 

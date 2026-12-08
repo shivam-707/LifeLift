@@ -1,38 +1,3 @@
-/**
- * LifeLift — Sidebar
- * ───────────────────
- * Self-contained navigation component. Handles:
- *   · Desktop: sticky full-height sidebar
- *   · Mobile:  slide-in drawer + backdrop overlay
- *   · Drawer state (open/close), Escape key, body-scroll lock,
- *     auto-close on route change — all owned here, not in the parent.
- *
- * ── IMPORTANT: composition pattern ──────────────────────────────────────
- * <Sidebar /> and <Sidebar.Trigger /> must both live inside the SAME
- * <SidebarProvider> so they share drawer state via React Context.
- * Context only flows through the COMPONENT TREE, not the rendered DOM —
- * rendering them as unrelated siblings outside a shared provider will
- * throw "useDrawer must be used inside <Sidebar>" even if they appear
- * next to each other visually.
- *
- * Correct usage in any page:
- *
- *   import Sidebar, { SidebarProvider } from '../components/Sidebar';
- *
- *   <SidebarProvider>
- *     <div className="dashboard">
- *       <Sidebar />
- *       <div className="dashboard__body">
- *         <header className="topbar">
- *           <Sidebar.Trigger />
- *         </header>
- *         ...page content...
- *       </div>
- *     </div>
- *   </SidebarProvider>
- * ──────────────────────────────────────────────────────────────────────
- */
-
 import React, {
   createContext,
   useCallback,
@@ -42,11 +7,9 @@ import React, {
 } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { BrandMark } from './Icons';
 import './Sidebar.css';
 
-/* ═══════════════════════════════════════════════════════════════════
-   NAV ITEMS
-═══════════════════════════════════════════════════════════════════ */
 const NAV_SECTIONS = [
   {
     title: '',
@@ -58,9 +21,9 @@ const NAV_SECTIONS = [
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="3"  y="3"  width="7" height="7" rx="1.5" />
-            <rect x="14" y="3"  width="7" height="7" rx="1.5" />
-            <rect x="3"  y="14" width="7" height="7" rx="1.5" />
+            <rect x="3" y="3" width="7" height="7" rx="1.5" />
+            <rect x="14" y="3" width="7" height="7" rx="1.5" />
+            <rect x="3" y="14" width="7" height="7" rx="1.5" />
             <rect x="14" y="14" width="7" height="7" rx="1.5" />
           </svg>
         ),
@@ -72,7 +35,7 @@ const NAV_SECTIONS = [
     items: [
       {
         to: '/food-advisor',
-        label: 'Food Advisor',
+        label: 'Meal Finder',
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -87,14 +50,14 @@ const NAV_SECTIONS = [
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z" />
+            <circle cx="12" cy="12" r="10" />
             <path d="M12 6v6l4 2" />
           </svg>
         ),
       },
       {
         to: '/ingredient-scanner',
-        label: 'Ingredient Scanner',
+        label: 'Label Scanner',
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -111,7 +74,7 @@ const NAV_SECTIONS = [
     items: [
       {
         to: '/workout-planner',
-        label: 'Workout Planner',
+        label: 'Workout Split',
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -145,11 +108,11 @@ const NAV_SECTIONS = [
     ],
   },
   {
-    title: 'Tools',
+    title: 'Assistant',
     items: [
       {
         to: '/chat',
-        label: 'AI Chat',
+        label: 'Coach',
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -162,78 +125,56 @@ const NAV_SECTIONS = [
   },
 ];
 
-/* ═══════════════════════════════════════════════════════════════════
-   DRAWER CONTEXT
-   Provider now lives at the TOP LEVEL (exported as SidebarProvider),
-   not nested inside the <Sidebar> component's own render. This is
-   what lets <Sidebar /> and <Sidebar.Trigger /> be siblings in a
-   page's JSX while still sharing the same context instance.
-═══════════════════════════════════════════════════════════════════ */
 const DrawerContext = createContext(null);
 
 const useDrawer = () => {
   const ctx = useContext(DrawerContext);
   if (!ctx) {
-    throw new Error(
-      'useDrawer must be used inside <SidebarProvider>. ' +
-      'Wrap your page like: <SidebarProvider><Sidebar />...<Sidebar.Trigger />...</SidebarProvider>'
-    );
+    throw new Error('useDrawer must be used inside <SidebarProvider>');
   }
   return ctx;
 };
 
-/* ═══════════════════════════════════════════════════════════════════
-   PROVIDER (exported — wrap your whole page layout with this)
-═══════════════════════════════════════════════════════════════════ */
 export const SidebarProvider = ({ children }) => {
   const location = useLocation();
   const [isOpen, setIsOpen] = useState(false);
 
-  const open   = useCallback(() => setIsOpen(true),  []);
-  const close  = useCallback(() => setIsOpen(false), []);
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
   const toggle = useCallback(() => setIsOpen((o) => !o), []);
 
-  /* Auto-close drawer on route change */
   useEffect(() => { close(); }, [location.pathname, close]);
 
-  /* Close on Escape */
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [close]);
 
-  /* Lock body scroll while drawer is open */
   useEffect(() => {
     document.body.style.overflow = isOpen ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [isOpen]);
 
-  const ctx = { isOpen, open, close, toggle };
-
   return (
-    <DrawerContext.Provider value={ctx}>
+    <DrawerContext.Provider value={{ isOpen, open, close, toggle }}>
       {children}
     </DrawerContext.Provider>
   );
 };
 
-/* ═══════════════════════════════════════════════════════════════════
-   INNER CONTENT (shared markup for desktop sidebar + mobile drawer)
-═══════════════════════════════════════════════════════════════════ */
 const SidebarContent = () => {
   const { user, logout } = useAuth();
 
   return (
     <div className="sb__inner">
-
-      {/* ── Brand ─────────────────────────────────────────────── */}
       <div className="sb__brand">
-        <span className="sb__brand-icon" aria-hidden="true">⚡</span>
+        <span className="sb__brand-icon" aria-hidden="true">
+          <BrandMark size={20} />
+        </span>
         <span className="sb__brand-name">LifeLift</span>
       </div>
 
-      {/* ── Nav ───────────────────────────────────────────────── */}
       <nav className="sb__nav" aria-label="Main navigation">
         {NAV_SECTIONS.map((section, idx) => (
           <div key={idx} className="sb__section">
@@ -254,8 +195,6 @@ const SidebarContent = () => {
                       {icon}
                     </span>
                     <span className="sb__link-label">{label}</span>
-
-                    {/* The glow pill that appears on the active item */}
                     <span className="sb__link-glow" aria-hidden="true" />
                   </NavLink>
                 </li>
@@ -265,7 +204,6 @@ const SidebarContent = () => {
         ))}
       </nav>
 
-      {/* ── User footer ────────────────────────────────────────────── */}
       <div className="sb__footer">
         <div className="sb__user">
           <div className="sb__avatar" aria-hidden="true">
@@ -298,11 +236,6 @@ const SidebarContent = () => {
   );
 };
 
-/* ═══════════════════════════════════════════════════════════════════
-   HAMBURGER TRIGGER
-   Attach to any topbar via <Sidebar.Trigger />.
-   Must be rendered inside the same <SidebarProvider> as <Sidebar />.
-═══════════════════════════════════════════════════════════════════ */
 const Trigger = () => {
   const { isOpen, toggle } = useDrawer();
 
@@ -320,22 +253,38 @@ const Trigger = () => {
   );
 };
 
-/* ═══════════════════════════════════════════════════════════════════
-   MAIN EXPORT — <Sidebar />
-   Reads drawer state from context (provided by an ancestor
-   <SidebarProvider>). Does NOT create its own provider anymore.
-═══════════════════════════════════════════════════════════════════ */
+const Topbar = () => {
+  const { logout } = useAuth();
+
+  return (
+    <header className="topbar">
+      <Trigger />
+      <span className="topbar__brand">
+        <BrandMark size={18} />
+        <span>LifeLift</span>
+      </span>
+      <button className="topbar__logout" onClick={logout} aria-label="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+          width="18" height="18" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+          <polyline points="16 17 21 12 16 7" />
+          <line x1="21" y1="12" x2="9" y2="12" />
+        </svg>
+      </button>
+    </header>
+  );
+};
+
 const Sidebar = () => {
   const { isOpen, close } = useDrawer();
 
   return (
     <>
-      {/* Desktop — always visible */}
       <aside className="sb sb--desktop" aria-label="Main sidebar">
         <SidebarContent />
       </aside>
 
-      {/* Mobile backdrop */}
       {isOpen && (
         <div
           className="sb__overlay"
@@ -344,7 +293,6 @@ const Sidebar = () => {
         />
       )}
 
-      {/* Mobile drawer */}
       <aside
         className={`sb sb--mobile${isOpen ? ' sb--open' : ''}`}
         aria-label="Navigation drawer"
@@ -358,7 +306,7 @@ const Sidebar = () => {
   );
 };
 
-/* Attach Trigger as a static property so callers use <Sidebar.Trigger /> */
 Sidebar.Trigger = Trigger;
+Sidebar.Topbar = Topbar;
 
 export default Sidebar;

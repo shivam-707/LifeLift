@@ -1,5 +1,5 @@
 /**
- * PeakMode — FoodEntry Model
+ * LifeLift — FoodEntry Model
  * ───────────────────────────
  * Stores a single food log entry for a user on a specific date.
  * Each entry records what was eaten, how much, and the AI-estimated
