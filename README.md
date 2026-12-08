@@ -18,7 +18,7 @@ Full-stack training, nutrition, and daily schedule planner built for college stu
 - **Backend:** Node.js, Express.js, Mongoose ODM
 - **Database:** MongoDB
 - **Auth:** JWT (`jsonwebtoken`) + `bcryptjs` password hashing (12 salt rounds)
-- **LLM Inference:** Groq Chat Completions API (`llama-3.3-70b-versatile`) with retry/rate-limit handling
+- **LLM Inference:** Groq Chat Completions API (`openai/gpt-oss-120b`) with retry/rate-limit handling
 
 ## Project Structure
 
